@@ -53,9 +53,9 @@ you will need to disable quarantine for it to run. Please see
 ### Requirements
 
 * [Python](https://www.python.org/) >= 3.8
-* [Qt](https://www.qt.io/developers/) >= 6.3
-* [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.5
-* [PyQt](https://www.riverbankcomputing.co.uk/software/pyqt/) >= 6.3
+* [QtPy](https://github.com/spyder-ide/qtpy) >= 2.4.3
+* One Qt binding supported by QtPy: PyQt5, PyQt6, PySide2, or PySide6
+  (Qt 5 >= 5.15 or Qt 6 >= 6.3)
 * [numpy](https://numpy.org/) >= 1.10
 
 ### Optional requirements
@@ -68,12 +68,12 @@ you will need to disable quarantine for it to run. Please see
 * [dbus-python](https://dbus.freedesktop.org/doc/dbus-python/), for D-BUS support
 * [Sphinx](https://www.sphinx-doc.org/en/master/), to rebuild the documentation
 
-### Installation with setuptools
+### Installation with pip
 
-Veusz provides a standard setuptools `setup.py` file. If installing
-this locally, it may be better to create a Python virtual environment
-so that it is self contained and does not interfere with existing
-Python dependencies and packages.
+Veusz uses a PEP 517 build configuration in `pyproject.toml`. If
+installing this locally, it may be better to create a Python virtual
+environment so that it is self contained and does not interfere with
+existing Python dependencies and packages.
 
 ### Building and running inside a virtual environment
 
@@ -81,17 +81,20 @@ An example use of a virtual environment to build veusz would be
 
     $ python3 -m venv /path/to/virtual/environment      [setup environment]
     $ source /path/to/virtual/environment/bin/activate  [activate it]
-    $ pip3 install numpy PyQt6 sip astropy h5py tomli   [install necessary requirements]
+    $ pip3 install numpy PyQt6 astropy h5py tomli       [install necessary requirements]
     $ pip3 install h5py astropy iminuit                 [install optional requirements]
     $ pip3 install https://github.com/jeremysanders/pyemf3.git [optional, for EMF output]
     $ tar xf veusz-4.1.tar.gz                           [unpack veusz source]
     $ cd veusz-4.1
     $ pip3 install -v .                                 [build and install veusz from current directory]
 
-However, for the above to work requires a working Qt6 development
-installation. This can be your Linux distribution's Qt packages,
-binaries download from the Qt website, or a Qt build from source. A
-quick way to install Qt binaries on different platforms can be using
+Pip installs the required Python packages from `pyproject.toml`. Qt
+must also be available on the system. QtPy supports PyQt5, PyQt6,
+PySide2, and PySide6; install one of these bindings (the example above
+uses PySide6). The optional extras `[pyqt5]`, `[pyqt6]`, `[pyside2]`,
+and `[pyside6]` can install the corresponding binding. If multiple
+bindings are installed, set `QT_API` to choose one. A quick way to
+install Qt binaries on different platforms can be using
 the [aqtinstall](https://github.com/miurahr/aqtinstall) command line
 installer.
 
@@ -108,16 +111,15 @@ On Ubuntu/Debian systems the following packages are necessary. Ubuntu 24.04 or l
 
     $ apt install qt6-base-dev qt6-svg-dev \
         python3-all python3-all-dev python3-astropy python3-h5py \
-        python3-numpy python3-sipbuild python3-tomli \
+        python3-numpy python3-tomli \
         python3-pyqt6 python3-pyqt6.qtsvg \
-        pyqt6-dev pyqt6-dev-tools qmake \
-        sip-dev sip-tools
+        pyqt6-dev pyqt6-dev-tools qmake
 
 On Fedora the following are required:
 
     $ dnf install python3-devel python3-setuptools \
         python3-numpy qt5-qtbase-devel qt5-qtsvg-devel \
-        python3-qt5 python3-qt5-devel python3-pyqt5-sip \
+        python3-qt5 python3-qt5-devel \
         python3-h5py python3-tomli
 
 Other Unix or Linux systems will likely contain the needed packages.
@@ -150,43 +152,35 @@ without installation.
 
 ### Building and running in-place
 
-If you don't want to install veusz fully or are doing development, it
-can currently be run from its own directory. Before this can work, the
-`helpers` modules must be compiled and copied into the appropriate
-location.
+If you are doing development, Veusz can be installed in editable mode
+so changes in the source tree are available immediately.
 
-    $ tar xzf veusz-4.1.tar.gz                [change version here]
-    $ cd veusz-4.1
-    $ python3 setup.py build
-    $ cp build/*/veusz/helpers/*.so veusz/helpers/
+    $ python3 -m pip install -e .
 
 ### Notes for packagers
 
 * It is recommended to run the self test above (if possible).
 
 * Veusz needs access to several subdirectories containing resource
-  files, which are by default installed in the veusz module directory.
+  files, which pip installs in the interpreter's data directory under
+  `veusz`.
   These include the current version (`VERSION`), licence (`COPYING`),
   icons (`icons` subdirectory), user-interface description (`ui`
   subdirectory) and examples (`examples` subdirectory).  This location
   may not be desired by unix packagers, for example, who want to
   separate the code from the data files.
 
-  It is possible to install these files in a different location by
-  using the setup.py option `--veusz-resource-dir` (for example with
-  `/usr/share/veusz`). If you do this, then you need to tell veusz
-  where these resources are at runtime or when testing. This can be
-  done by using a symlink `resources` in the the veusz module
+  If you place these files in a different location (for example in
+  `/usr/share/veusz`), tell veusz where they are at runtime or when
+  testing. This can be done by using a symlink `resources` in the
+  veusz module
   directory which points to the location of these files and
   directories. Alternatively, the environment variable
   `VEUSZ_RESOURCE_DIR` can be set.
 
-  There is an addition setup.py option `--disable-install-examples`
-  which disables installation of the example files. This may be
-  helpful for packagers who want to place the example files in
-  `/usr/share/doc`. As veusz shows these files on the help menu, it is
-  suggested that an `examples` symlink is added to the resources
-  directory to point to the location of the example files.
+  The example files are installed with the other resources. If they
+  are placed elsewhere, an `examples` symlink can point from the
+  resource directory to their new location.
 
 - Veusz is mostly platform-independent python code and data files with
   a separate `helpers` module containing platform-dependent code. It

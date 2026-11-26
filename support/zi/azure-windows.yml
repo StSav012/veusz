@@ -34,14 +34,8 @@ steps:
 - script: |
     call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\VC\Auxiliary\Build\${{ variables.vc_vars }}"
     set PATH=C:\Qt\${{ variables.qt_version }}\${{ variables.qt_spec }}\bin;%PATH%
-    pip install PyQt5 sip numpy h5py astropy
+    pip install PyQt5 qtpy numpy h5py astropy
   displayName: 'Install Python dependencies'
-
-- script: |
-    call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\VC\Auxiliary\Build\${{ variables.vc_vars }}"
-    set PATH=C:\Qt\${{ variables.qt_version }}\${{ variables.qt_spec }}\bin;%PATH%
-    python setup.py build_ext --inplace
-  displayName: 'Build'
 
 - script: |
     set QT_QPA_PLATFORM=minimal

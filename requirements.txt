@@ -1,5 +1,5 @@
 numpy >= 1.20
-PyQt6 >= 6.3.0
-sip >= 6.5.0
+qtpy >= 2.4.3
 astropy >= 2.0
+pyvo
 h5py >= 2.6.0

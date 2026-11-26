@@ -4,7 +4,6 @@ import shutil
 import os.path
 import os
 import subprocess
-import glob
 
 root = r'c:\build\veusz'
 nsisexe = r'c:\Program Files (x86)\NSIS\makensis.exe'
@@ -20,12 +19,6 @@ for d in ('build', 'dist'):
         shutil.rmtree(d)
     except EnvironmentError:
         pass
-
-call(['python', 'setup.py', 'build'])
-
-for ext in glob.glob('build/lib.win-amd64-*/veusz/helpers/*.pyd'):
-    print('copying', ext)
-    shutil.copy2(ext, 'veusz/helpers/')
 
 os.environ['PYTHONPATH'] = root
 os.environ['VEUSZ_RESOURCE_DIR'] = root

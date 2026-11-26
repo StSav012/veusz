@@ -20,15 +20,51 @@
 
 """A convenience module to import used Qt symbols from."""
 
-from PyQt6.QtCore import *
-from PyQt6.QtWidgets import *
-from PyQt6.QtGui import *
-from PyQt6.QtSvg import *
-from PyQt6.QtPrintSupport import *
-from PyQt6.QtSvgWidgets import *
-from PyQt6.uic import loadUi
+import qtpy
+from qtpy.compat import isalive
+from qtpy.QtCore import *
+from qtpy.QtCore import Property, Signal, Slot
+from qtpy.QtGui import *
+from qtpy.QtPrintSupport import *
+from qtpy.QtSvg import *
+if qtpy.QT6:
+    from qtpy.QtSvgWidgets import *
+from qtpy.QtWidgets import *
+from qtpy.uic import loadUi
 
-try:
-    from PyQt6 import sip
-except ImportError:
-    import sip
+
+pyqtProperty = Property
+pyqtSignal = Signal
+pyqtSlot = Slot
+
+QT_VERSION_STR = qtpy.QT_VERSION
+QT_BINDING_NAME = qtpy.API_NAME
+QT_BINDING_VERSION = qVersion()
+IS_PYQT = qtpy.API_NAME.startswith("PyQt")
+
+
+# noinspection pep8-naming
+class sip:
+    @staticmethod
+    def isdeleted(*args: object) -> bool:
+        return not isalive(*args)
+
+
+if qtpy.QT5:
+    from functools import partialmethod
+
+    _QFontDatabase = QFontDatabase
+
+    class QFontDatabase(_QFontDatabase):
+        @staticmethod
+        def families() -> list[str]:
+            return list(_QFontDatabase().families())
+
+        @staticmethod
+        def styles(family: str) -> list[str]:
+            return list(_QFontDatabase().styles(family))
+
+    QDropEvent.modifiers = partialmethod(QDragMoveEvent.keyboardModifiers)
+    QDropEvent.position = partialmethod(QDropEvent.posF)
+    QDragMoveEvent.modifiers = partialmethod(QDragMoveEvent.keyboardModifiers)
+    QDragMoveEvent.position = partialmethod(QDragMoveEvent.posF)

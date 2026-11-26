@@ -34,9 +34,6 @@ jobs:
       run: |
         pip install PyQt6
         pip install -r requirements.txt
-    - name: Build
-      run: |
-        python setup.py build_ext --inplace
     - name: Run tests
       run: |
         set QT_QPA_PLATFORM=minimal

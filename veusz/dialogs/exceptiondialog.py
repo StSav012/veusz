@@ -59,8 +59,8 @@ Python version: {sys.version}
 Python platform: {sys.platform}
 Numpy version: {numpy.__version__}
 Qt version: {qt.QT_VERSION_STR}
-PyQt version: {qt.PYQT_VERSION_STR}
-sip version: {qt.sip.SIP_VERSION_STR}'''
+Qt binding: {qt.QT_BINDING_NAME}
+Qt binding version: {qt.QT_BINDING_VERSION}'''
 
 def createReportText(exception):
 

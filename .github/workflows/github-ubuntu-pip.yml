@@ -34,9 +34,6 @@ jobs:
       run: |
         pip install PyQt6
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-    - name: Build extensions
-      run: |
-        python setup.py build_ext --inplace
     - name: Run tests
       env:
         LD_LIBRARY_PATH: ${{ env.QT_ROOT_DIR }}/lib:{{ env.LD_LIBRARY_PATH }}

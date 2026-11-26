@@ -56,10 +56,6 @@ jobs:
         python3 -m pip install -r requirements.txt
         python3 -m pip install iminuit
         python3 -m pip install https://github.com/jeremysanders/pyemf3/archive/master.zip
-    - name: Build Veusz extensions
-      run: |
-        python3 setup.py build_ext --inplace
-        copy build/lib*/veusz/helpers/*.dll veusz/helpers
     - name: Run tests
       run: |
         set QT_QPA_PLATFORM=minimal

@@ -26,13 +26,9 @@ steps:
 - script: |
     sudo apt-get -y install qt5-default qt5-qmake
     python -m pip install --upgrade pip
-    pip install PyQt5 sip numpy h5py astropy
+    pip install PyQt5 qtpy numpy h5py astropy
     # pip install -r requirements.txt
   displayName: 'Install dependencies'
-
-- script: |
-    python setup.py build_ext --inplace
-  displayName: 'Build extensions'
 
 - script: |
     QT_QPA_PLATFORM=minimal VEUSZ_RESOURCE_DIR=$(pwd) PYTHONPATH=$(pwd) tests/runselftest.py

@@ -19,7 +19,7 @@
 ##############################################################################
 
 """An example embedding program. Veusz needs to be installed into
-the Python path for this to work (use setup.py)
+the Python path for this to work (for example, with pip)
 
 This animates a sin plot, then finishes
 """
