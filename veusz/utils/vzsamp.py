@@ -23,15 +23,15 @@ from ..windows.mainwindow import MainWindow
 from ..document.commandinterpreter import CommandInterpreter
 from ..utils import resourceDirectory
 
-# samp client object
-sampcl = None
-
 try:
     try:
-        # astropy 2.0+
-        from astropy import samp
+        from pyvo import samp
     except ImportError:
-        from astropy.io import samp
+        try:
+            # astropy 2.0 to 8.0
+            from astropy import samp
+        except ImportError:
+            from astropy.io import samp
 
 except ImportError:
     def setup():
@@ -41,35 +41,41 @@ else:
     def setup():
         _setup()
 
+# samp client object
+samp_client: "samp.SAMPIntegratedClient | None" = None
+
+
 def _setup():
-    global sampcl
+    global samp_client
 
     try:
         icon = 'file:///' + '/'.join(
             [resourceDirectory, 'icons', 'veusz_16.png'])
 
-        sampcl = samp.SAMPIntegratedClient(
+        samp_client = samp.SAMPIntegratedClient(
             metadata={'samp.name': 'Veusz', 'samp.icon.url': icon})
-        sampcl.connect()
+        samp_client.connect()
 
         atexit.register(close)
         try:
-            sampcl.bindReceiveCall('table.load.votable', load_votable)
+            samp_client.bindReceiveCall('table.load.votable', load_votable)
         except AttributeError:
-            sampcl.bind_receive_call('table.load.votable', load_votable)
+            samp_client.bind_receive_call('table.load.votable', load_votable)
 
     except samp.SAMPHubError:
         print('SAMP: could not connect to hub')
 
-def close():
-    global sampcl
 
-    if sampcl is not None:
-        sampcl.disconnect()
-        sampcl = None
+def close():
+    global samp_client
+
+    if samp_client is not None:
+        samp_client.disconnect()
+        samp_client = None
+
 
 def load_votable(private_key, sender_id, msg_id, mtype, params, extra):
-    global sampcl
+    global samp_client
 
     try:
         url = params['url']
@@ -86,10 +92,10 @@ def load_votable(private_key, sender_id, msg_id, mtype, params, extra):
         if ci is not None:
             ci.ImportFilePlugin('VO table import', name, url=url)
 
-        sampcl.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
+        samp_client.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
 
     except KeyError:
         print('SAMP: parameter missing from table.load.votable call')
-        sampcl.ereply(
+        samp_client.ereply(
             msg_id, samp.SAMP_STATUS_ERROR, result={},
             error={'samp.errortxt': 'Missing parameter'})
